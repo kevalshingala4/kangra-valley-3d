@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<!--
+  ============================================================================
+  KANGRA VALLEY — 3D Countryside & Mountain Trek Exploration Game
+  File: index.html
+  ============================================================================
+  What this file does:
+  Sets up the fullscreen game screen, start welcome card, GTA-style circular
+  radar minimap, Sound & Sky toggles, Village Tasks checklist, active blessing/
+  buff badges, bilingual Hindi + English toast card, interaction prompt pill,
+  desktop keyboard hints, and mobile touch controls.
+
+  Where you can customize things:
+  1. Three.js CDN version: inside <script type="importmap"> below.
+  2. Task titles: inside #tasks-list.
+  ============================================================================
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Kangra Valley — Himachal Countryside &amp; Mountain Trek</title>
+
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- Three.js via jsDelivr CDN (ES Module Import Map — zero build step needed) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="game-viewport" aria-label="Kangra Valley 3D World"></div>
+  <div id="warm-glow-overlay" class="warm-glow-overlay"></div>
+
+  <!-- START OVERLAY -->
+  <div id="start-overlay" role="dialog" aria-modal="true" aria-labelledby="start-title">
+    <div class="start-card glass-panel">
+      <div class="start-badge">Himachal Pradesh &bull; Dhauladhar Foothills</div>
+      <h1 id="start-title">Kangra Valley</h1>
+      <p class="start-subtitle">
+        Wade through crystal-clear mountain streams alive with colorful fish,
+        pick up dog biscuits at Lala Ji's Kiryana, ring the Mandir bell for Tilak,
+        hike past Palampur tea terraces to the hilltop <strong>Bodh Math</strong>,
+        and taste Meera Didi's hot Kangri Siddu—<em>"Siddu khaoge kya?"</em>
+      </p>
+
+      <div class="start-highlights">
+        <span>&#127956;&#65039; Bodh Math &amp; Singing Bowl</span>
+        <span>&#128032; Clear Trout Stream</span>
+        <span>&#129375; Siddu +50% Stamina</span>
+        <span>&#128276; Mandir Tilak &amp; Ghanti</span>
+      </div>
+
+      <div id="boot-notice" class="boot-notice hidden" role="alert"></div>
+
+      <button id="start-btn" class="primary-btn" type="button">
+        Start Exploring
+      </button>
+
+      <p class="start-controls-note">
+        Desktop: WASD / Arrows to walk &bull; Shift to jog &bull; Drag mouse to look &bull; E to interact<br />
+        Phone / Tablet: Left thumbstick to move &bull; Drag right side to look
+      </p>
+    </div>
+  </div>
+
+  <!-- IN-GAME HUD -->
+  <div id="hud" class="hud hidden">
+    <!-- TOP-LEFT: GTA-Style Rotating Circular Radar + Active Buff Badges -->
+    <div class="top-left-stack">
+      <div class="minimap-wrap glass-panel" aria-label="Valley Radar Minimap">
+        <canvas id="minimap" width="168" height="168"></canvas>
+        <div class="minimap-label">Kangra Valley</div>
+      </div>
+      <div id="buff-bar" class="buff-bar" aria-live="polite"></div>
+    </div>
+
+    <!-- TOP-RIGHT: Sound Toggle, Sky Mood Toggle & Valley Tasks -->
+    <div class="top-right-stack">
+      <div class="control-row">
+        <button id="sound-btn" class="hud-btn glass-panel" type="button" aria-pressed="true" title="Toggle Mountain Sound & Hindi Voice">
+          <span class="btn-icon" id="sound-icon">&#128266;</span>
+          <span id="sound-label">Sound &amp; Voice On</span>
+        </button>
+
+        <button id="sky-btn" class="hud-btn glass-panel" type="button" title="Switch Sky Mood">
+          <span class="btn-icon" id="sky-icon">&#127749;</span>
+          <span id="sky-label">Golden Afternoon</span>
+        </button>
+      </div>
+
+      <aside class="tasks-panel glass-panel" aria-label="Valley Journey Tasks">
+        <div class="tasks-header">
+          <span>Valley Journey</span>
+          <span id="tasks-progress" class="tasks-count">0 / 5</span>
+        </div>
+        <ul id="tasks-list" class="tasks-list">
+          <li data-task="dog"><span class="task-dot dot-dog"></span>Pet or feed Sheru the dog</li>
+          <li data-task="arjun"><span class="task-dot dot-arjun"></span>Greet Farmer Arjun by the meadow</li>
+          <li data-task="bench"><span class="task-dot dot-bench"></span>Rest on any wooden bench</li>
+          <li data-task="cottage"><span class="task-dot dot-cottage"></span>Cross bridge for Meera's Siddu</li>
+          <li data-task="bodhmath"><span class="task-dot dot-bodhmath"></span>Trek up to Bodh Math viewpoint</li>
+        </ul>
+      </aside>
+    </div>
+
+    <!-- TOP-CENTER: Bilingual Toast Banner (Hindi + English Translation) -->
+    <div id="toast-banner" class="toast-banner glass-panel hidden" role="status" aria-live="polite">
+      <span id="toast-speaker" class="toast-speaker"></span>
+      <span id="toast-text" class="toast-text"></span>
+      <span id="toast-subtext" class="toast-subtext"></span>
+    </div>
+
+    <!-- BOTTOM-CENTER: Interactive Prompt Pill -->
+    <button id="prompt-pill" class="prompt-pill glass-panel hidden" type="button">
+      <span class="prompt-key" id="prompt-key">E</span>
+      <span id="prompt-text">Talk</span>
+    </button>
+
+    <!-- BOTTOM-LEFT: Desktop Keyboard Hints -->
+    <div id="desktop-hints" class="desktop-hints glass-panel">
+      <span><kbd>WASD</kbd> / <kbd>Arrows</kbd> Walk</span>
+      <span><kbd>Shift</kbd> Jog</span>
+      <span><kbd>Drag</kbd> Look</span>
+      <span><kbd>E</kbd> Interact</span>
+    </div>
+
+    <!-- MOBILE TOUCH CONTROLS -->
+    <div id="mobile-controls" class="mobile-controls">
+      <div id="joystick-zone" class="joystick-zone" aria-label="Movement Thumbstick">
+        <div class="joystick-base">
+          <div id="joystick-knob" class="joystick-knob"></div>
+        </div>
+      </div>
+
+      <div class="mobile-action-cluster">
+        <button id="jog-btn" class="circle-action-btn glass-panel" type="button" aria-pressed="false">
+          JOG
+        </button>
+        <button id="autowalk-btn" class="circle-action-btn glass-panel" type="button" aria-pressed="false">
+          AUTO<br />WALK
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STARTUP & FILE:// SAFETY GUARD -->
+  <script>
+    (function () {
+      var notice = document.getElementById('boot-notice');
+      var startBtn = document.getElementById('start-btn');
+
+      if (window.location.protocol === 'file:') {
+        notice.innerHTML =
+          'Please open this valley through a local web server (like <strong>http://127.0.0.1:8091</strong> or VS Code Live Server) instead of opening the file directly—browsers block 3D modules on <code>file://</code> links.';
+        notice.classList.remove('hidden');
+      }
+
+      startBtn.addEventListener('click', function () {
+        if (!window.__kangraBooted) {
+          notice.innerHTML =
+            window.location.protocol === 'file:'
+              ? 'Browsers cannot run ES Modules over <code>file://</code>. Open <strong>http://127.0.0.1:8091</strong> in Chrome or Edge to enter Kangra Valley.'
+              : 'Still warming up the 3D valley (downloading Three.js)... please give it a second and click again, or check F12 Console if offline.';
+          notice.classList.remove('hidden');
+        }
+      });
+    })();
+  </script>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
